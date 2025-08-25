@@ -1,5 +1,7 @@
 import 'package:english_words/english_words.dart';
 import 'package:flutter/material.dart';
+import 'package:namer_app/page_favorate.dart';
+import 'package:namer_app/page_generator.dart';
 import 'package:provider/provider.dart';
 
 void main() {
@@ -9,7 +11,7 @@ void main() {
 
 class MyApp extends StatelessWidget {
 
-  MyApp({super.key});
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -28,14 +30,17 @@ class MyApp extends StatelessWidget {
 }
 
 class MyAppState extends ChangeNotifier {
-  var current = WordPair.random();
+
+  // 当前的单词对
+  WordPair current = WordPair.random();
 
   void getNext() {
     current = WordPair.random();
     notifyListeners();
   }
 
-  var favorites = <WordPair>[];
+  // 收藏的单词对列表
+  List<WordPair> favorites = <WordPair>[];
 
   void toggleFavorite() {
     if (favorites.contains(current)) {
@@ -46,80 +51,78 @@ class MyAppState extends ChangeNotifier {
     notifyListeners();
   }
 
+
 }
 
-class MyHomePage extends StatelessWidget {
+class MyHomePage extends StatefulWidget {
+  const MyHomePage({super.key});
+
+  @override
+  State<MyHomePage> createState() => _MyHomePageState();
+}
+
+class _MyHomePageState extends State<MyHomePage> {
+
+  var selectedIndex = 0;
+
   @override
   Widget build(BuildContext context) {
-    var appState = context.watch<MyAppState>();
-    var pair = appState.current;
+
+    Widget page;
+    switch (selectedIndex) {
+      case 0:
+        page = GeneratorPage();
+        break;
+      case 1:
+        page = FavoritePage();
+        break;
+      default:
+        throw UnimplementedError('no widget for $selectedIndex');
+    }
 
     return Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              BigTextWidget(pair: pair),
-              const SizedBox(height: 24),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                spacing: 16,
-                children: [
-                  ElevatedButton.icon(
-                    onPressed: appState.toggleFavorite,
-                    icon: Icon(
-                      appState.favorites.contains(pair)
-                          ? Icons.favorite
-                          : Icons.favorite_border,
-                    ),
-                    label: const Text('Like', style: TextStyle(fontSize: 24),),
-                  ),
-                  ElevatedButton(
-                    onPressed: appState.getNext,
-                    child: const Text(
-                      'Next',
-                      style: TextStyle(fontSize: 24),
-                    ),
-                  ),
-                ],
+      appBar: AppBar(
+        title: const Text('NamerApp'),
+      ),
+      body: Column(
+        children: [
+          Expanded(
+              child: SafeArea(
+                child: Container(
+                  color: Theme.of(context).colorScheme.primaryContainer,
+                  child: page,
+                ),
               ),
-            ],
+            ),
+          SafeArea(
+            child: NavigationBar(
+              destinations: [ // 导航项列表
+                NavigationDestination(
+                  icon: Icon(Icons.home_filled),
+                  selectedIcon: Icon(Icons.home),
+                  label: "Home",
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.favorite_border),
+                  selectedIcon: Icon(Icons.favorite),
+                  label: "Favorites",
+                ),
+              ],
+              selectedIndex: selectedIndex,
+              onDestinationSelected: (value) {
+                setState(() {
+                  selectedIndex = value;
+                });
+              },
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
 }
 
-class BigTextWidget extends StatelessWidget {
-  const BigTextWidget({
-    super.key,
-    required this.pair,
-  });
 
-  final WordPair pair;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      color: Theme.of(context).colorScheme.primaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.only(
-          left: 24,
-          right: 24,
-          top: 8,
-          bottom: 8,
-          ),
-        child: Text(
-          pair.asPascalCase,
-          style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
-        ),
-      ),
-    );
-  }
-}
 
 
 
